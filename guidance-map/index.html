@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PREVITY Prevention Guidance Map</title>
+<meta name="claude:search" content="A prevention guidance lookup: pick a preventive service, enter an age, sex and health plan type, and see what each guidance body recommends, whether it applies, and whether California plans must cover it at no cost. Every answer links to its source. Looks like a clean clinical reference tool with a form on top and a comparison list below.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F7F4,#0E1719);--card:light-dark(#FFFFFF,#162326);--ink:light-dark(#0F1B1D,#E8EEEC);--muted:light-dark(#4A5759,#A9B8B6);--line:light-dark(#D7DDD9,#2A3A3D);--accent:light-dark(#0B6E64,#5FC2B3);--tint:light-dark(#E0EEEA,#17332F);--warn:light-dark(#8A4B00,#F2B66B);--warnbg:light-dark(#FBEFDF,#3A2A14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.1;margin:0}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>window.PREVITY_CONFIG={"supabaseUrl": "https://frzvfkovlnpxpxjorfeu.supabase.co", "supabaseKey": "sb_publishable_G-Z0mBkBfXrVA8VQ6jY3rw_0MYzrRkJ"};</script>
+</head>
+<body>
+<style>
+header{background:var(--ink);color:var(--bg);padding:28px 0 26px}
+header .mark{font:600 14px "Space Grotesk",sans-serif;color:light-dark(#7FD1C3,#0B6E64)}
+header h1{font-size:clamp(30px,4.4vw,44px);margin-top:6px;color:inherit}
+header p{margin:8px 0 0;max-width:640px;color:light-dark(#C9D4D2,#3E4B4D)}
+.preview{font-size:13px;margin-top:10px;color:light-dark(#C9D4D2,#3E4B4D)}
+</style>
+<header><div class="wrap">
+<div class="mark">PREVITY™</div>
+<h1>Prevention Guidance Map</h1>
+<p>Who recommends a preventive service, for whom, and whether California plans must cover it. Every answer links to its source.</p>
+<div class="preview" id="mode"></div>
+</div></header>
+
+<style>
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:-18px 0 0;position:relative}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--muted)}
+select,input{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+select:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.wide{grid-column:span 2}
+@media(max-width:600px){.wide{grid-column:auto}}
+.age{display:flex;gap:8px}.age input{flex:1}.age select{width:auto}
+</style>
+<main class="wrap">
+<form id="f" novalidate>
+<label class="wide">Preventive service<select id="service" required><option value="">Loading services…</option></select></label>
+<label>Age<span class="age"><input id="age" type="number" min="0" max="120" step="any" inputmode="decimal" value="50" aria-label="Age"><select id="ageUnit" aria-label="Age unit"><option value="y">years</option><option value="m">months</option></select></span></label>
+<label>Sex<select id="sex"><option value="">Any</option><option value="female">Female</option><option value="male">Male</option></select></label>
+<label>State<select id="state"><option value="CA">California</option></select></label>
+<label>Health plan<select id="plan"><option value="fully_insured">Fully insured (individual or employer plan)</option><option value="self_insured_erisa">Self-insured employer plan</option><option value="medicare">Medicare</option></select></label>
+<label>As of<input id="asof" type="date"></label>
+</form>
+
+<style>
+#out{margin:28px 0 40px}
+.sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:16px}
+.sum h2{font-size:clamp(24px,3.2vw,32px)}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--tint);color:var(--accent)}
+.rec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:6px 20px}
+@media(max-width:640px){.rec{grid-template-columns:minmax(0,1fr)}}
+.rec h3{font-size:18px}
+.rec .who{font-size:13px;color:var(--muted);margin-top:4px}
+.stance{font-weight:600}
+.meta{font-size:14px;color:var(--muted);margin:6px 0 0}
+.meta b{color:var(--ink);font-weight:600}
+.legal{font-size:14px;background:var(--warnbg);color:var(--warn);border-radius:8px;padding:6px 10px;margin-top:8px}
+.ex{font-size:14px;border-left:2px solid var(--line);padding-left:10px;margin:8px 0 0;color:var(--muted)}
+.na{opacity:.7}
+.empty{color:var(--muted)}
+.cov{background:var(--tint);border-radius:14px;padding:18px 20px;margin-top:20px}
+.cov h3{font-size:18px;margin-bottom:6px}
+.cov .rule{font:600 22px "Space Grotesk",sans-serif;color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--muted)}
+</style>
+<section id="out" aria-live="polite"><p class="empty">Choose a service to see the guidance.</p></section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);font-size:13px;color:var(--muted);padding:20px 0 32px}
+footer p{margin:4px 0}
+</style>
+<footer><div class="wrap">
+<p>General information, not medical, legal or benefits advice. Coverage depends on your specific plan; check with your plan before you rely on it.</p>
+<p>Guidance bodies are shown side by side without ranking. A body with no entry has not been reviewed yet for this service.</p>
+<p>PREVITY™ is a trademark. © 2026 Previty.</p>
+</div></footer>
+
+<script>
+{
+const C=window.PREVITY_CONFIG||null, SNAP=window.PREVITY_SNAPSHOT||null;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const SHORT={uspstf:'USPSTF',acip:'CDC / ACIP',aap:'AAP',cdph:'California (CDPH)',wcha:'West Coast Health Alliance'};
+const STANCE={recommend:'Recommends',shared_decision:'Shared decision',against:'Recommends against',insufficient:'Evidence insufficient',not_addressed:'Not addressed'};
+const RULE={no_cost_required:'No cost to you',plan_discretion:'Up to your plan',not_required:'Not required',unclear:'Unclear'};
+const PLAN={fully_insured:'fully insured plans',self_insured_erisa:'self-insured employer plans',medicare:'Medicare'};
+const AGREE={no_match:'Does not apply at this age or sex',single_source:'One body has reviewed this',all_agree:'Reviewed bodies agree',differ:'Reviewed bodies differ'};
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const fmt=d=>d?new Date(d.slice(0,10)+'T12:00:00').toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}):'';
+
+async function api(path,body){
+  const r=await fetch(C.supabaseUrl.replace(/\/$/,'')+path,{method:body?'POST':'GET',headers:{apikey:C.supabaseKey,'Content-Type':'application/json',...(C.supabaseKey.split('.').length===3?{Authorization:'Bearer '+C.supabaseKey}:{})},body:body?JSON.stringify(body):undefined});
+  if(!r.ok) throw new Error('Request failed ('+r.status+')');
+  return r.json();
+}
+
+/* Same rules as the database function guidance_lookup(), for the offline preview only. */
+function localLookup(p){
+  const live=x=>x.effective_at<=p.p_as_of&&(!x.superseded_at||x.superseded_at>p.p_as_of);
+  const recs=SNAP.recommendations.filter(r=>r.service_id===p.p_service&&live(r)).map(r=>{
+    const a=r.population||{},age=p.p_age,sex=p.p_sex;
+    const ok=(age==null||((a.age_min==null||age>=a.age_min)&&(a.age_max==null||age<=a.age_max)))&&(!sex||[undefined,null,'any',sex].includes(a.sex));
+    return {...r,body:(SNAP.bodies.find(b=>b.id===r.body_id)||{}).name,population_match:ok};
+  });
+  const m=recs.filter(r=>r.population_match), st=new Set(m.map(r=>r.stance));
+  const cov=SNAP.coverage_rules.filter(c=>c.service_id===p.p_service&&c.jurisdiction===p.p_state&&c.plan_type===p.p_plan_type&&live(c)).sort((a,b)=>a.effective_at<b.effective_at?1:-1)[0]||null;
+  return {recommendations:recs,
+    not_yet_reviewed:SNAP.bodies.map(b=>b.id).filter(id=>!recs.some(r=>r.body_id===id)).sort(),
+    agreement:!m.length?'no_match':m.length===1?'single_source':st.size===1?'all_agree':'differ',
+    coverage:cov,last_reviewed:recs.map(r=>r.reviewed_at).sort().pop()||null};
+}
+
+async function loadServices(){
+  const list=SNAP?SNAP.services:await api('/rest/v1/services?select=id,name,category&order=name');
+  const sel=$('service'), keep=sel.dataset.want||'crc_screening';
+  sel.innerHTML=list.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+  if([...sel.options].some(o=>o.value===keep)) sel.value=keep;
+}
+
+function params(){
+  const raw=parseFloat($('age').value);
+  const age=Number.isFinite(raw)?(+($('ageUnit').value==='m'?raw/12:raw).toFixed(3)):null;
+  return {p_service:$('service').value,p_age:age,p_sex:$('sex').value||null,p_state:$('state').value,p_plan_type:$('plan').value,p_as_of:$('asof').value||today()};
+}
+
+function render(a,p){
+  const out=$('out');
+  if(!a){out.innerHTML='<p class="empty">That service is not in the Map yet.</p>';return}
+  const svc=$('service').selectedOptions[0]?.textContent||'';
+  const recs=a.recommendations.slice().sort((x,y)=>(y.population_match-x.population_match)||x.body_id.localeCompare(y.body_id));
+  const row=r=>{
+    const pop=r.population||{}, rf=pop.risk_factors||[];
+    return `<article class="rec${r.population_match?'':' na'}">
+      <div><h3>${esc(SHORT[r.body_id]||r.body)}</h3><div class="who">${r.population_match?'Applies to this person':'Outside this age or sex'}</div></div>
+      <div>
+        <div class="stance">${esc(STANCE[r.stance]||r.stance)}${r.grade?': '+esc(r.grade):''}</div>
+        ${rf.length?`<p class="meta"><b>Applies if:</b> ${rf.map(esc).join('; ')}</p>`:''}
+        <p class="meta"><b>In effect since</b> ${esc(fmt(r.effective_at))} · reviewed ${esc(fmt(r.reviewed_at))}</p>
+        ${r.legal_note?`<div class="legal">${esc(r.legal_note)}</div>`:''}
+        <p class="ex">${esc(r.source_excerpt)} <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Source</a></p>
+      </div></article>`;
+  };
+  const c=a.coverage;
+  out.innerHTML=`<div class="sum"><h2>${esc(svc)}</h2><span class="pill">${esc(AGREE[a.agreement]||a.agreement)}</span></div>
+    ${recs.length?recs.map(row).join(''):'<p class="empty">No body has been reviewed for this service yet.</p>'}
+    ${a.not_yet_reviewed.length?`<p class="meta" style="margin-top:14px"><b>Not yet reviewed:</b></p><div class="chips">${a.not_yet_reviewed.map(id=>`<span class="chip">${esc(SHORT[id]||id)}</span>`).join('')}</div>`:''}
+    <div class="cov"><h3>Coverage: California, ${esc(PLAN[p.p_plan_type]||p.p_plan_type)}</h3>
+    ${c?`<div class="rule">${esc(RULE[c.rule]||c.rule)}</div><p class="meta">${esc(c.basis)}${c.reference_date?` Pinned to guidance in effect on ${esc(fmt(c.reference_date))}.`:''} <a href="${esc(c.source_url)}" target="_blank" rel="noopener">Source</a></p>`
+       :'<p class="meta">Not yet reviewed for this plan type.</p>'}</div>`;
+}
+
+let seq=0;
+async function run(){
+  const p=params(); if(!p.p_service) return;
+  const n=++seq;
+  try{
+    const a=SNAP?localLookup(p):await api('/rest/v1/rpc/guidance_lookup',p);
+    if(n===seq) render(a,p);
+  }catch(e){ if(n===seq) $('out').innerHTML=`<p class="empty">Could not load the guidance right now. ${esc(e.message)}</p>`; }
+}
+
+$('asof').value=$('asof').value||today();
+$('mode').textContent=SNAP?`Preview with a snapshot of the Map's data from ${fmt(SNAP.taken_at)}.`:'';
+$('f').addEventListener('submit',e=>{e.preventDefault();run()});
+$('f').addEventListener('change',run);
+$('age').addEventListener('input',run);
+loadServices().then(run).catch(e=>{$('service').innerHTML='<option value="">Services unavailable</option>';$('out').innerHTML=`<p class="empty">Could not load the Map. ${esc(e.message)}</p>`});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
