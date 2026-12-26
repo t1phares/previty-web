@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PREVITY Longevity Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F7F4,#0E1719);--card:light-dark(#FFFFFF,#162326);--ink:light-dark(#0F1B1D,#E8EEEC);--muted:light-dark(#4A5759,#A9B8B6);--line:light-dark(#D7DDD9,#2A3A3D);--edge:light-dark(#8A9795,#5B6F72);--accent:light-dark(#0B6E64,#5FC2B3);--tint:light-dark(#E0EEEA,#17332F);--worse:light-dark(#A8480B,#F2A66B);--warnbg:light-dark(#FBE9DC,#3A2413);--onacc:light-dark(#FFFFFF,#0E1719)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.14;margin:0}
+p{margin:0}a{color:var(--accent)}ul{margin:0;padding-left:20px}
+.w{max-width:1180px;margin:0 auto;padding:0 20px}
+button,select,input{font:16px Inter,system-ui,sans-serif;color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:light-dark(#0F1B1D,#091012);color:#E8EEEC;padding:26px 0 30px}
+.top b{font:600 14px "Space Grotesk",sans-serif;color:#7FD1C3}
+.top h1{font-size:clamp(30px,4.4vw,44px);margin:4px 0 8px}.top p{color:#C9D4D2;max-width:660px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.bar button{background:transparent;border:1px solid #7FD1C3;color:#E8EEEC;border-radius:999px;min-height:44px;padding:0 18px;font-size:15px;font-weight:600;cursor:pointer}
+.cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;margin:28px auto 48px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:20px;margin:0 0 18px}
+legend{float:left;width:100%;font:600 21px "Space Grotesk",sans-serif;padding:0;margin-bottom:4px}legend+*{clear:both}
+.hint{font-size:14px;color:var(--muted)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px;margin-top:14px;align-items:end}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--muted)}
+label.f input,select{background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:9px 12px;min-height:44px;width:100%}
+.two{display:flex;gap:8px}
+label.c{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:15px;cursor:pointer}
+label.c input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--accent)}
+.diet{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:0 20px;margin-top:8px}
+.err{color:var(--worse);font-size:14px;font-weight:500;margin-top:10px}.err:empty{display:none}
+</style>
+<header class="top"><div class="w"><b>PREVITY™</b><h1>Longevity Check</h1><p>See how your habits and numbers score, what they mean for a longer life, and what to do next. Free. Nothing you enter leaves this page.</p>
+<div class="bar"><button type="button" id="demo">Try a sample</button><button type="button" id="clear">Clear</button></div></div></header>
+<main class="w cols">
+<form id="f" novalidate autocomplete="off">
+<fieldset><legend>About you</legend><div class="g">
+<label class="f">Age<input id="age" type="number" inputmode="numeric" min="20" max="100"></label>
+<label class="f">Sex<select id="sex"><option value="">Choose</option><option value="f">Female</option><option value="m">Male</option></select></label>
+<label class="f">Height<span class="two"><input id="ft" type="number" inputmode="numeric" min="3" max="7" placeholder="ft" aria-label="Height, feet"><input id="inch" type="number" inputmode="numeric" min="0" max="11" placeholder="in" aria-label="Height, inches"></span></label>
+<label class="f">Weight (lb)<input id="lb" type="number" inputmode="decimal" min="60" max="800"></label></div>
+<div style="margin-top:10px"><label class="c"><input type="checkbox" id="mi">I've had a heart attack</label><label class="c"><input type="checkbox" id="str">I've had a stroke</label><label class="c"><input type="checkbox" id="chd">I have other heart disease, such as angina or heart failure</label><label class="c"><input type="checkbox" id="preg">I'm pregnant, or gave birth in the last 6 weeks</label></div><p class="err" id="e1" role="alert"></p></fieldset>
+
+<fieldset><legend>Your habits</legend><div class="g">
+<label class="f">Active minutes a week<input id="act" type="number" inputmode="numeric" min="0" max="3000" placeholder="e.g. 90"></label>
+<label class="f">Sleep on a usual night<select id="sleep"><option value="">Choose</option><option value="0">Under 4 hours</option><option value="20">4 to under 5</option><option value="40">5 to under 6</option><option value="70">6 to under 7</option><option value="100">7 to under 9</option><option value="90">9 to under 10</option><option value="40b">10 or more</option></select></label>
+<label class="f">Smoking or vaping<select id="nic"><option value="">Choose</option><option value="100">Never</option><option value="75">Quit 5 or more years ago</option><option value="50">Quit 1 to 5 years ago</option><option value="25">Quit under a year ago</option><option value="25v">I vape, but don't smoke</option><option value="0">I smoke now</option></select></label></div>
+<p class="hint" style="margin-top:10px">Count brisk walking or similar. Count vigorous minutes, such as running, twice.</p>
+<label class="c"><input type="checkbox" id="shs">Someone smokes inside my home</label></fieldset>
+
+<fieldset><legend>How you eat</legend><p class="hint">Check everything that is true most weeks.</p><div class="diet" id="diet"></div>
+<label class="c" style="border-top:1px solid var(--line);margin-top:6px"><input type="checkbox" id="dnone">None of these</label></fieldset>
+
+<fieldset><legend>Your numbers</legend><p class="hint">Use your most recent results. Leave blank what you don't know.</p><div class="g">
+<label class="f">Blood pressure<span class="two"><input id="sbp" type="number" inputmode="numeric" min="60" max="280" placeholder="top" aria-label="Blood pressure, top number"><input id="dbp" type="number" inputmode="numeric" min="30" max="180" placeholder="bottom" aria-label="Blood pressure, bottom number"></span></label>
+<label class="f">Total cholesterol (mg/dL)<input id="tc" type="number" inputmode="numeric" min="50" max="600"></label>
+<label class="f">HDL cholesterol (mg/dL)<input id="hdl" type="number" inputmode="numeric" min="5" max="200"></label>
+<label class="f">A1c (%)<input id="a1c" type="number" inputmode="decimal" step="0.1" min="3" max="20"></label>
+<label class="f">or fasting glucose (mg/dL)<input id="fbg" type="number" inputmode="numeric" min="20" max="900"></label></div>
+<div style="margin-top:10px"><label class="c"><input type="checkbox" id="bpm">I take blood pressure medicine</label><label class="c"><input type="checkbox" id="chm">I take cholesterol medicine</label><label class="c"><input type="checkbox" id="dm">I have diabetes</label></div><p class="err" id="e2" role="alert"></p></fieldset>
+</form>
+
+<style>
+#out{position:sticky;top:16px}@media(max-width:900px){#out{position:static}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px}
+.box h2{font-size:22px;margin-bottom:8px}
+.big{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.big svg{width:138px;height:138px;flex:none}.big>div{flex:1 1 200px}
+.big h2{font-size:28px;margin-bottom:4px}
+.urg{background:var(--warnbg);border:2px solid var(--worse);border-radius:16px;padding:18px 20px;margin-bottom:18px}.urg h2{font-size:20px;margin-bottom:6px}
+.m{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr) 34px;gap:12px;align-items:center;padding:7px 0;font-size:15px}
+.tr{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.tr i{display:block;height:100%;background:var(--accent)}.tr i.lo{background:var(--worse)}
+.m b{text-align:right;font-family:"Space Grotesk",sans-serif}.m em{grid-column:2/-1;font-style:normal;color:var(--muted);font-size:14px}
+.st{border-top:1px solid var(--line);padding:12px 0}.st h3{font-size:17px;margin-bottom:3px}.st p{font-size:15px;color:var(--muted)}
+.lv{display:grid;grid-template-columns:92px minmax(0,1fr) 62px;gap:12px;align-items:center;font-size:15px;padding:5px 0}.lv .tr{height:18px}.lv i{background:var(--edge)!important}.lv.me{font-weight:600}.lv.me i{background:var(--accent)!important}.lv span:last-child{text-align:right}
+.lk{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:4px;font-size:15px}.lk a{padding:6px 0;font-weight:500}
+.scale{width:100%;height:auto;display:block;margin-top:10px}
+.sg{font-size:17px;margin:18px 0 2px}
+.sv{padding:9px 0;border-top:1px solid var(--line);font-size:15px}.sv small{display:block;font-size:14px;color:var(--muted)}
+.cp{background:var(--accent);color:var(--onacc);border:0;border-radius:999px;min-height:44px;padding:0 20px;font-weight:600;cursor:pointer}
+.ab details{border-top:1px solid var(--line);padding:14px 0}.ab summary{cursor:pointer;font-weight:600;min-height:28px}.ab p,.ab li{font-size:15px;margin-top:8px;max-width:78ch}
+footer{border-top:1px solid var(--line);font-size:13px;color:var(--muted);padding:18px 0 32px}footer p{margin:4px 0}
+</style>
+<section id="out" aria-live="polite"></section>
+</main>
+<section class="w ab" style="margin-bottom:44px"><h2 style="font-size:26px;margin-bottom:12px">How this works</h2>
+<details><summary>Where the score comes from</summary><p>The score uses the American Heart Association's <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10503546/" target="_blank" rel="noopener">Life's Essential 8</a> method, published in 2022. Each of eight measures gets 0 to 100 points, and the score is their average. Under 50 is low, 50 to 79 is moderate, and 80 or more is high. The California Department of Public Health also <a href="https://www.cdph.ca.gov/chc/cdcb/heartdiseaseprevention/" target="_blank" rel="noopener">points people to this method</a>.</p><p>Eating is scored with the criteria of the 16-item <a href="https://doi.org/10.1111/jhn.12451" target="_blank" rel="noopener">Mediterranean Eating Pattern for Americans</a> screener. We made one change. The original gives a point only to people who drink a little alcohol. We also give it to people who don't drink, because nobody should start drinking for a score.</p></details>
+<details><summary>Where the longevity numbers come from</summary><p>Average remaining years by age and sex come from the <a href="https://www.ssa.gov/oact/STATS/table4c6.html" target="_blank" rel="noopener">Social Security 2023 period life table</a>.</p><p>Life expectancy by score comes from a <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10165723/" target="_blank" rel="noopener">2023 study in Circulation</a> of 23,003 U.S. adults ages 20 to 79 without known cardiovascular disease. The study reported averages for low, moderate and high scores. We placed each at that group's average score and drew a straight line between them. Beyond the lowest and highest group averages we don't estimate, so the line is dotted. The study shows an association. It does not prove that raising a score adds a set number of years. Asian adults and several other groups were not represented.</p>
+<p>For people with a history of heart disease or stroke, we use four studies:</p><ul><li>Stroke: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13589667/" target="_blank" rel="noopener">U.S. Health and Retirement Study, 2008 to 2018</a>.</li><li>Heart attack: <a href="https://lup.lub.lu.se/search/publication/7810effd-62c6-4650-8263-09a79a0552df" target="_blank" rel="noopener">Swedish registry of 335,748 patients</a>, Circulation, 2024.</li><li>More than one condition: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4664176/" target="_blank" rel="noopener">Emerging Risk Factors Collaboration</a>, JAMA, 2015.</li><li>Score and survival with heart disease: <a href="https://www.nature.com/articles/s41598-024-69603-0" target="_blank" rel="noopener">2,164 U.S. adults</a>, Scientific Reports, 2024. The benefit was not the same at every score.</li></ul></details>
+<details><summary>Where the preventive services come from</summary><p>They follow the California Department of Public Health (CDPH). When CDPH and national groups differ, we use CDPH. For screenings, CDPH <a href="https://www.cdph.ca.gov/cid/dcdc/publichealth4all/uspstf-recommendations/" target="_blank" rel="noopener">endorses the U.S. Preventive Services Task Force list</a> as of January 1, 2025, with its own cervical cancer update from July 2026. For vaccines, it has <a href="https://www.cdph.ca.gov/cid/dcdc/publichealth4all/ab-144-recommendations/" target="_blank" rel="noopener">its own recommendations</a> and uses the American Academy of Family Physicians adult schedule.</p><p>The list is for people at average risk. It is not complete, and your history can change what you need. Checked December 25, 2026.</p></details>
+<details><summary>What this tool does not do</summary><p>It does not diagnose, predict your own lifespan or replace your doctor. It is not designed for pregnancy or for people under 20. The links go to outside sites that we don't control. Body mass index is a rough measure. It can misjudge muscular people, and risk can rise at a lower number for people of Asian or Pacific Islander ancestry.</p></details></section>
+<footer><div class="w"><p>General prevention information, not medical advice. In an emergency, call 911.</p><p>Life's Essential 8™ is a trademark of the American Heart Association, which has not reviewed or endorsed this tool.</p><p>PREVITY™ is a trademark. © 2026 Previty.</p></div></footer>
+<script>
+{
+const $=i=>document.getElementById(i),MAP='https://t1phares.github.io/previty-web/guidance-map/';
+const DIET=['2 or more tablespoons of olive oil a day','Leafy greens every day','2 or more servings of other vegetables a day','Berries twice a week or more','1 or more servings of other fruit a day','Red or processed meat 3 times a week or less','Fish once a week or more','Chicken 5 times a week or less','Full-fat cheese 4 times a week or less','Butter or cream 5 times a week or less','Beans or lentils 3 times a week or more','3 or more servings of whole grains a day','Sweets or pastries 4 times a week or less','Nuts 4 times a week or more','Fast food once a week or less','No alcohol, or up to 1 drink a day for women and 2 for men'];
+$('diet').innerHTML=DIET.map((d,i)=>`<label class="c"><input type="checkbox" id="d${i}">${d}</label>`).join('');
+// Social Security 2023 period life table: average remaining years at ages 20 to 100
+const LM='56.69 55.76 54.83 53.90 52.98 52.06 51.14 50.23 49.32 48.41 47.50 46.60 45.70 44.81 43.91 43.02 42.13 41.24 40.36 39.47 38.59 37.71 36.83 35.95 35.08 34.21 33.34 32.48 31.62 30.76 29.90 29.05 28.21 27.38 26.55 25.73 24.92 24.12 23.34 22.56 21.79 21.04 20.29 19.56 18.83 18.12 17.41 16.71 16.02 15.34 14.66 14.00 13.34 12.69 12.05 11.42 10.80 10.19 9.61 9.04 8.50 7.97 7.46 6.97 6.50 6.04 5.61 5.20 4.81 4.45 4.11 3.80 3.50 3.23 2.99 2.77 2.58 2.41 2.27 2.15 2.04'.split(' ').map(Number);
+const LF='61.74 60.77 59.80 58.83 57.86 56.90 55.93 54.97 54.00 53.04 52.08 51.13 50.18 49.23 48.28 47.34 46.39 45.45 44.51 43.58 42.64 41.71 40.78 39.86 38.93 38.01 37.10 36.18 35.27 34.36 33.45 32.55 31.66 30.77 29.89 29.01 28.14 27.28 26.42 25.57 24.73 23.90 23.08 22.27 21.46 20.66 19.87 19.08 18.30 17.53 16.76 16.01 15.26 14.53 13.81 13.10 12.41 11.73 11.08 10.44 9.82 9.22 8.64 8.08 7.54 7.02 6.53 6.05 5.61 5.19 4.80 4.44 4.10 3.79 3.50 3.23 2.99 2.77 2.57 2.39 2.23'.split(' ').map(Number);
+const IDS=['age','sex','ft','inch','lb','act','sleep','nic','sbp','dbp','tc','hdl','a1c','fbg'],CK=['mi','str','chd','preg','shs','dnone','bpm','chm','dm',...DIET.map((_,i)=>'d'+i)];
+const minus=(p,on)=>on&&p>0?Math.max(0,p-20):p;
+function read(){const o={};IDS.forEach(i=>{const e=$(i),v=e.value;if(e.tagName==='SELECT'){o[i]=v;return}if(v===''){o[i]=null;return}const n=+v;if(n<+e.min||n>+e.max){o[i]=null;(o.bad??=[]).push(i)}else o[i]=n});CK.forEach(i=>o[i]=$(i).checked);o.cvd=o.mi||o.str||o.chd;return o}
+function score(o){
+ const s={},n={};
+ const k=DIET.filter((_,i)=>o['d'+i]).length;s.diet=k||o.dnone?(k>=15?100:k>=12?80:k>=8?50:k>=4?25:0):null;n.diet=k;
+ const a=o.act;s.act=a==null?null:a>=150?100:a>=120?90:a>=90?80:a>=60?60:a>=30?40:a>0?20:0;
+ s.nic=o.nic===''?null:minus(parseInt(o.nic),o.shs);
+ s.sleep=o.sleep===''?null:parseInt(o.sleep);
+ const h=o.ft==null?0:o.ft*12+(o.inch||0),bmi=h&&o.lb?o.lb*703/(h*h):null;n.bmi=bmi;
+ s.bmi=bmi==null||bmi<18.5?null:bmi<25?100:bmi<30?70:bmi<35?30:bmi<40?15:0;
+ const nh=o.tc!=null&&o.hdl!=null&&o.tc>o.hdl?o.tc-o.hdl:null;n.nh=nh;
+ s.lip=nh==null?null:minus(nh<130?100:nh<160?60:nh<190?40:nh<220?20:0,o.chm);
+ const range=(o.a1c!=null&&o.a1c>=6.5)||(o.fbg!=null&&o.fbg>=126);n.newdm=range&&!o.dm;
+ if(o.dm||range)s.glu=o.a1c==null?null:o.a1c<7?40:o.a1c<8?30:o.a1c<9?20:o.a1c<10?10:0;
+ else s.glu=o.a1c==null&&o.fbg==null?null:(o.a1c??0)>=5.7||(o.fbg??0)>=100?60:100;
+ n.needA1c=(o.dm||range)&&o.a1c==null;
+ s.bp=o.sbp==null||o.dbp==null||o.sbp<=o.dbp?null:minus(o.sbp>=160||o.dbp>=100?0:o.sbp>=140||o.dbp>=90?25:o.sbp>=130||o.dbp>=80?50:o.sbp>=120?75:100,o.bpm);
+ const v=Object.values(s),got=v.filter(x=>x!=null);
+ return{s,n,got:got.length,total:got.length===8?got.reduce((x,y)=>x+y,0)/8:null}
+}
+const L={quit:['Kick It California','https://www.kickitca.org/'],smf:['Smokefree.gov','https://smokefree.gov/'],act:['Activity ideas (CDC)','https://www.cdc.gov/physical-activity-basics/guidelines/adults.html'],slp:['Sleep tips (CDC)','https://www.cdc.gov/sleep/about/index.html'],
+dash:['DASH eating plan (NIH)','https://www.nhlbi.nih.gov/education/dash-eating-plan'],rec:['Heart-healthy recipes (AHA)','https://recipes.heart.org/'],chol:['Cooking to lower cholesterol (AHA)','https://www.heart.org/en/health-topics/cholesterol/prevention-and-treatment-of-high-cholesterol-hyperlipidemia/cooking-to-lower-cholesterol'],hd:['Heart disease prevention (CDPH)','https://www.cdph.ca.gov/chc/cdcb/heartdiseaseprevention/'],
+bpm:['Check blood pressure at home (AHA)','https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/monitoring-your-blood-pressure-at-home'],dpp:['Find a prevention program (CDC)','https://www.cdc.gov/diabetes-prevention/lifestyle-change-program/index.html'],dme:['Eating well with diabetes (CDC)','https://www.cdc.gov/diabetes/healthy-eating/index.html'],wt:['Steps for a healthy weight (CDC)','https://www.cdc.gov/healthy-weight-growth/losing-weight/index.html'],prev:['Heart risk calculator (AHA)','https://professional.heart.org/en/guidelines-and-statements/prevent-calculator']};
+const lk=a=>a?.length?`<div class="lk">${a.map(k=>{const x=typeof k==='string'?L[k]:k;return`<a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a>`}).join('')}</div>`:'';
+const NAME={diet:'Eating',act:'Activity',nic:'Tobacco and nicotine',sleep:'Sleep',bmi:'Weight for height',lip:'Cholesterol',glu:'Blood sugar',bp:'Blood pressure'};
+const band=t=>t>=80?'High':t>=50?'Moderate':'Low';
+function step(k,o,r){
+ if(k==='nic'){if(o.shs&&o.nic!=='0'&&o.nic!=='25v')return['Make your home smoke-free','Secondhand smoke lowers your score and harms your health.',['quit']];
+  return o.nic==='25v'?['Get help to stop vaping','Kick It California has free coaching at 1-800-300-8086.',['quit','smf']]:['Get help to quit smoking','Kick It California has free coaching at 1-800-300-8086. Medicines can help too, so ask your doctor.',['quit','smf']]}
+ if(k==='act')return['Move more',`You're at ${o.act} minutes a week. Build toward 150, about 30 minutes on 5 days. Any increase counts.`,['act']];
+ if(k==='sleep')return o.sleep==='90'||o.sleep==='40b'?['Ask about long sleep','Regularly sleeping 9 hours or more can have a medical cause. Mention it at your next visit.',['slp']]:['Sleep 7 to 9 hours','Keep a steady bedtime. If you snore loudly or wake up tired, ask your doctor about sleep apnea.',['slp']];
+ if(k==='diet'){const m=[10,1,13,2,11,6,3].filter(i=>!o['d'+i]).slice(0,2).map(i=>DIET[i].charAt(0).toLowerCase()+DIET[i].slice(1));return['Add plants, beans and nuts',m.length?`Start with one: ${m.join(', or ')}.`:'Cut back on fast food, sweets and processed meat.',['rec','dash']]}
+ if(k==='bmi')return['Talk about weight and health','Food, activity, sleep and medicines can all play a part. Ask your doctor what fits you.',['wt']];
+ if(k==='lip'){const f=[];if(!o.d10)f.push('beans or lentils');if(!o.d13)f.push('nuts');if(!o.d11)f.push('whole grains');const c=[];if(!o.d9)c.push('butter');if(!o.d5)c.push('red and processed meat');if(!o.d8)c.push('full-fat cheese');
+  return['Work on cholesterol',`Your non-HDL cholesterol is ${r.n.nh}. Under 130 scores best. <b>Food:</b> ${f.length||c.length?[f.length?'eat more '+f.join(', '):'',c.length?'have less '+c.join(', '):''].filter(Boolean).join(', and ')+'.':'keep up the habits you checked.'} <b>Talk to your doctor</b> about ${o.chm?'whether your medicine is enough':'your overall heart risk and whether medicine makes sense'}.`,['chol','rec','dash',...(o.cvd?[]:['prev'])]]}
+ if(k==='glu')return o.dm?['Keep diabetes on track','Review your A1c goal, food and medicines with your doctor.',['dme']]:r.n.newdm?['Confirm your blood sugar result','It is in the diabetes range. Ask your doctor about a repeat test.',['dme']]:['Lower your diabetes risk','Your result is in the prediabetes range. A Diabetes Prevention Program can help. Ask your doctor for a referral.',['dpp','dash']];
+ return['Bring blood pressure down',`Yours is ${o.sbp}/${o.dbp}. Under 120/80 scores best. ${o.bpm?'Ask your doctor if your treatment needs a change.':'Check it at home, cut back on salt and share the readings with your doctor.'}`,['bpm','dash']];
+}
+const CD='https://www.cdph.ca.gov/',CP=CD+'cid/dcdc/publichealth4all/uspstf-recommendations/',CV=CD+'cid/dcdc/publichealth4all/ab-144-recommendations/',US='https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/';
+function services(o,r){
+ const a=o.age,f=o.sex==='f',b=r.n.bmi,G=[['Cancer screening',[]],['Heart, diabetes and bones',[]],['Mental health and infections',[]],['Vaccines',[]]];if(a==null||!o.sex)return null;
+ const add=(g,n,w,...l)=>G[g][1].push([n,w,l]),smoked=!['','100','25v'].includes(o.nic);
+ if(a>=45&&a<=75)add(0,'Colorectal cancer','Ages 45 to 75. Several tests work, including one you do at home.',['Compare the tests (CDC)','https://www.cdc.gov/colorectal-cancer/screening/index.html']);
+ if(f&&a>=40&&a<=74)add(0,'Mammogram','Every 2 years, ages 40 to 74.',['About mammograms (CDC)','https://www.cdc.gov/breast-cancer/screening/index.html'],['Free screening if you qualify (Every Woman Counts)','https://www.dhcs.ca.gov/services/every-woman-counts/']);
+ if(f&&a>=21&&a<=65)add(0,'Cervical cancer',a<30?'Pap test every 3 years.':'HPV test preferred. Every 5 years, or every 3 years if you collect the sample yourself.',['See the CDPH advice',CP],['Free screening if you qualify (Every Woman Counts)','https://www.dhcs.ca.gov/services/every-woman-counts/']);
+ if(a>=50&&a<=80&&smoked)add(0,'Lung cancer','Yearly scan if you smoked 20 or more pack-years and smoke now or quit within 15 years.',['Should I screen?','https://shouldiscreen.com/English/home'],['About the scan (CDC)','https://www.cdc.gov/lung-cancer/screening/index.html']);
+ if(!o.bpm)add(1,'Blood pressure check','All adults.',L.bpm);
+ if(a>=35&&a<=70&&b>=25&&!o.dm)add(1,'Prediabetes and diabetes','Ages 35 to 70 with overweight or obesity.',['Take the 1-minute risk test (CDC)','https://www.cdc.gov/prediabetes/risktest/index.html']);
+ if(o.cvd)add(1,'Medicines to prevent another event','Ask your doctor which ones you should be on, and about cardiac rehab.',L.hd);
+ else if(a>=40&&a<=75&&!o.chm)add(1,'Statin discussion','Ages 40 to 75, if you have a risk factor and a 10-year heart risk of 10% or more. Ask your doctor to work it out with you.',L.prev);
+ if(!f&&a>=65&&a<=75&&smoked)add(1,'Abdominal aortic aneurysm','One ultrasound for men 65 to 75 who ever smoked.',['See the recommendation',US+'abdominal-aortic-aneurysm-screening']);
+ if(f&&a>=65)add(1,'Bone density','Women 65 and older.',['See the recommendation',US+'osteoporosis-screening']);
+ else if(f&&a>=50)add(1,'Bone density','Before 65 only if you are past menopause and at higher risk of a fracture.',['See the recommendation',US+'osteoporosis-screening']);
+ add(2,'Depression','All adults.',['Take a free screening','https://screening.mhanational.org/screening-tools/depression/']);
+ if(a<65)add(2,'Anxiety','Adults 64 and younger.',['Take a free screening','https://screening.mhanational.org/screening-tools/anxiety/']);
+ add(2,'Alcohol use','All adults.',['Check your drinking (NIH)','https://rethinkingdrinking.niaaa.nih.gov/']);
+ if(a<=65)add(2,'HIV test','At least once, ages 15 to 65. More often if you are at higher risk.',['Find testing (CDC)','https://www.cdc.gov/hiv/testing/index.html']);
+ if(a<=79)add(2,'Hepatitis C test','Ages 18 to 79. Once for most people.',['About the test (CDC)','https://www.cdc.gov/hepatitis-c/testing/index.html']);
+ add(3,'Flu','Every year, all adults.',['Book a vaccine (My Turn)','https://myturn.ca.gov/'],['CDPH advice',CV]);
+ add(3,'COVID-19',a>=65?'65 and older: 2 doses about 6 months apart.':'If you have a risk factor, work in healthcare, are close to someone at risk, or want the protection.',['Book a vaccine (My Turn)','https://myturn.ca.gov/'],['CDPH advice',CV],['Vaccine timing (CDPH)','https://www.cdph.ca.gov/cid/dcdc/respiratory-viruses/covid-19-vaccine-timing/']);
+ if(a>=50)add(3,'RSV',a>=75?'One dose, not yearly.':'One dose, ages 50 to 74, if you have a risk factor.',['About RSV (CDPH)',CD+'cid/dcdc/immunization/rsv/']);
+ if(a>=50)add(3,'Shingles','Two doses, 50 and older.',['About shingles (CDPH)','https://www.cdph.ca.gov/cid/dcdc/immunization/zoster/']);
+ if(a>=50)add(3,'Pneumococcal','50 and older, if you have not had it.',['About pneumococcal disease (CDPH)',CD+'cid/dcdc/immunization/pneumococcal-disease/']);
+ else if(o.dm||o.cvd||o.nic==='0')add(3,'Pneumococcal','Under 50 if you smoke or have diabetes or heart disease.',['About pneumococcal disease (CDPH)',CD+'cid/dcdc/immunization/pneumococcal-disease/']);
+ add(3,'Tdap or Td','One Tdap, then a booster every 10 years.',['CDPH advice',CV]);
+ add(3,'Hepatitis B',a<60?'Ages 19 to 59, if you have not had it.':'60 and older, if you are at higher risk or want it, and have not had it.',['CDPH advice',CV]);
+ if(a<=26)add(3,'HPV','Through age 26, if you have not had it.',['CDPH advice',CV]);
+ return G.filter(g=>g[1].length);
+}
+// Average life expectancy at 50 by group, placed at each group's average score (Ma 2023): score, years, low, high
+const LE=[[42.3,27.3,26.1,28.4],[65.4,32.9,32.3,33.4],[87.1,36.2,34.2,38.2]];
+const at=(t,c=1)=>{if(t<=LE[0][0])return 50+LE[0][c];if(t>=LE[2][0])return 50+LE[2][c];const i=t<LE[1][0]?0:1,p=LE[i],q=LE[i+1];return 50+p[c]+(q[c]-p[c])*(t-p[0])/(q[0]-p[0])};
+function curve(t){
+ const X=v=>30+v*3.3,Y=y=>150-(y-74)*8.4,pts=[...LE.map(p=>p[0])],line=pts.map(p=>`${X(p).toFixed(1)},${Y(at(p)).toFixed(1)}`).join(' '),band=pts.map(p=>`${X(p).toFixed(1)},${Y(at(p,3)).toFixed(1)}`).concat([...pts].reverse().map(p=>`${X(p).toFixed(1)},${Y(at(p,2)).toFixed(1)}`)).join(' ');
+ const y=t==null?null:at(t),me=t==null?'':`<line x1="${X(t)}" x2="${X(t)}" y1="${Y(y)}" y2="158" stroke="var(--ink)" stroke-dasharray="3 3"/><circle cx="${X(t)}" cy="${Y(y)}" r="7" fill="var(--ink)" stroke="var(--card)" stroke-width="2"/>`;
+ return `<svg class="scale" viewBox="0 0 370 200" role="img" aria-label="Average life expectancy rises steadily with score, from about 77 at a score of 42 to about 86 at a score of 87${t==null?'':`. Your score of ${Math.floor(t)} is marked`}"><defs><linearGradient id="gr"><stop offset="0" stop-color="var(--worse)"/><stop offset=".5" stop-color="var(--tick,#C9B458)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs>${[75,80,85].map(v=>`<line x1="30" x2="360" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="24" y="${Y(v)+4}" text-anchor="end" fill="var(--muted)" font-size="12">${v}</text>`).join('')}<polygon points="${band}" fill="var(--accent)" opacity=".16"/><line x1="${X(0)}" x2="${X(LE[0][0])}" y1="${Y(at(0))}" y2="${Y(at(0))}" stroke="var(--edge)" stroke-width="2" stroke-dasharray="2 5"/><line x1="${X(LE[2][0])}" x2="${X(100)}" y1="${Y(at(100))}" y2="${Y(at(100))}" stroke="var(--edge)" stroke-width="2" stroke-dasharray="2 5"/><polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="3.5"/>${me}<rect x="30" y="158" width="330" height="10" rx="5" fill="url(#gr)"/>${[0,25,50,75,100].map(v=>`<text x="${X(v)}" y="184" text-anchor="middle" fill="var(--muted)" font-size="12">${v}</text>`).join('')}<text x="195" y="198" text-anchor="middle" fill="var(--muted)" font-size="12">Score</text></svg>`;
+}
+function ruler(t){const X=v=>10+v*3.5;return `<svg class="scale" viewBox="0 0 370 58" role="img" aria-label="Score scale from 0 to 100${t==null?'':`, yours is ${Math.floor(t)}`}"><defs><linearGradient id="gr2"><stop offset="0" stop-color="var(--worse)"/><stop offset=".5" stop-color="#C9B458"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs><rect x="10" y="18" width="350" height="12" rx="6" fill="url(#gr2)"/>${t==null?'':`<circle cx="${X(t)}" cy="24" r="10" fill="var(--ink)" stroke="var(--card)" stroke-width="2.5"/>`}${[0,25,50,75,100].map(v=>`<text x="${X(v)}" y="50" text-anchor="${v===0?'start':v===100?'end':'middle'}" fill="var(--muted)" font-size="12">${v}</text>`).join('')}</svg>`}
+function longevity(o,t){
+ const m=o.sex==='m',y=(m?LM:LF)[Math.floor(o.age)-20],who=m?'man':'woman';
+ let h=`<div class="box"><h2>Longevity</h2><p>On average, a U.S. ${who} aged ${Math.floor(o.age)} lives about <b>${Math.round(y)} more years</b>, to about ${Math.round(o.age+y)}.</p>`;
+ if(!o.cvd){if(o.age<80){const v=t==null?null:at(t),z=v==null?'':t<LE[0][0]?'about 77 or less':t>LE[2][0]?'about 86 or more':'about '+Math.round(v);
+   h+=`<h3 class="sg">Higher scores, longer lives</h3><p>${v==null?'Average life expectancy for adults who reach 50 rises with the score.':`Among adults who reach 50, people scoring near ${Math.floor(t)} live to <b>${z}</b> on average.`}</p>${curve(t)}<p class="hint" style="margin-top:8px">Each 10 points higher was linked to about 2.2 more years. The shaded area shows the uncertainty. This is a group average for men and women together, not a prediction for you.</p>`}return h+'</div>'}
+ const n=[o.mi,o.str,o.dm].filter(Boolean).length;h+=`<h3 class="sg">What your history means</h3>`;
+ if(n>=2)h+=`<p>At age 60, having ${n===3?'all three of heart attack, stroke and diabetes':'two of heart attack, stroke and diabetes'} was linked to about <b>${n===3?(m?14:16):(m?12:13)} fewer years</b> of life for ${m?'men':'women'}, compared with having none of them.</p>`;
+ else if(o.str)h+=`<p>U.S. ${m?'men':'women'} who had already had a stroke by 50 lived to <b>${m?'69.9':'71.4'}</b> on average, compared with ${m?'78.5':'81.5'} for all ${m?'men':'women'}. Survival after stroke has been improving.</p>`;
+ else if(o.mi)h+=`<p>A first heart attack at 50 was linked to about <b>2 fewer years</b> of life on average, after accounting for other conditions. The loss is larger when the heart's pumping is weakened, up to 9.5 years for women. It is smaller at older ages, and it has dropped by more than a third since 1992.</p>`;
+ else h+=`<p>Heart disease can shorten life, and how much depends on the type and how well it is treated. Your doctor can tell you what applies to you.</p>`;
+ h+=`<h3 class="sg">Your score still matters</h3><p>Among U.S. adults who already had heart disease or stroke, each 10 points higher was linked to about a <b>23% lower risk of death</b> during the study.</p>${ruler(t)}<p class="hint" style="margin-top:6px">These are group averages, not a prediction for you. Go over your plan with your doctor, and take your medicines as prescribed.</p>`;
+ return h+'</div>';
+}
+const src=(t,u)=>`<p class="hint" style="margin-top:8px">Source: <a href="${u}" target="_blank" rel="noopener">${t}</a></p>`;
+let last='';
+function draw(){
+ const o=read(),r=score(o),t=r.total,out=[],T=t==null?null:Math.floor(t);
+ const bad=o.bad||[],e1=bad.filter(i=>['age','ft','inch','lb'].includes(i)),e2=bad.filter(i=>['sbp','dbp','tc','hdl','a1c','fbg'].includes(i));
+ $('e1').textContent=e1.includes('age')?'Enter an age from 20 to 100.':e1.length?'Check your height and weight.':'';
+ $('e2').textContent=e2.length?'One of these numbers looks out of range. Please check it.':o.sbp!=null&&o.dbp!=null&&o.sbp<=o.dbp?'The top blood pressure number should be higher than the bottom one.':o.tc!=null&&o.hdl!=null&&o.tc<=o.hdl?'Total cholesterol should be higher than HDL.':r.n.needA1c?'Scoring diabetes needs an A1c.':'';
+ const AH='https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/when-to-call-911-for-high-blood-pressure';
+ if(o.preg&&(o.sbp>=160||o.dbp>=110))out.push(`<div class="urg" role="alert"><h2>This is severe high blood pressure in pregnancy or after birth</h2><p><b>Call 911</b> if you have a severe headache, a change in vision, chest pain, shortness of breath, belly pain, sudden swelling or a seizure.</p><p style="margin-top:6px">No symptoms? Call your maternity care team right now. Don't wait for your next visit.</p>${src('CDC, pregnancy and high blood pressure','https://www.cdc.gov/high-blood-pressure/about/high-blood-pressure-during-pregnancy.html')}</div>`);
+ else if(o.preg&&(o.sbp>=140||o.dbp>=90))out.push(`<div class="urg"><h2>This blood pressure is high for pregnancy or after birth</h2><p>Call your maternity care team today, even if you feel well. <b>Call 911</b> if you have a severe headache, a change in vision, chest pain, shortness of breath or a seizure.</p>${src('CDC, pregnancy and high blood pressure','https://www.cdc.gov/high-blood-pressure/about/high-blood-pressure-during-pregnancy.html')}</div>`);
+ else if(o.sbp>180||o.dbp>120)out.push(`<div class="urg" role="alert"><h2>This blood pressure is very high</h2><p><b>Call 911</b> if you have chest pain, shortness of breath, back pain, numbness, weakness, a change in vision or trouble speaking.</p><p style="margin-top:6px">No symptoms? Wait at least a minute and test again. If it is still above 180/120, contact your doctor right away.</p>${src('American Heart Association',AH)}</div>`);
+ if(o.fbg!=null&&o.fbg>=300)out.push(`<div class="urg" role="alert"><h2>This glucose is very high</h2><p><b>Call 911 or go to the emergency room</b> if it stays at 300 or above, or if you have fruity-smelling breath, vomiting or trouble breathing.</p>${src('CDC, diabetic ketoacidosis','https://www.cdc.gov/diabetes/about/diabetic-ketoacidosis.html')}</div>`);
+ else if(o.fbg!=null&&o.fbg>=250&&o.dm)out.push(`<div class="urg"><h2>Check for ketones</h2><p>With diabetes, glucose of 250 or more means you should test your urine for ketones and recheck your glucose every 4 to 6 hours. If ketones are high, get emergency care.</p>${src('CDC, diabetic ketoacidosis','https://www.cdc.gov/diabetes/about/diabetic-ketoacidosis.html')}</div>`);
+ else if(o.fbg!=null&&o.fbg<70)out.push(`<div class="urg" role="alert"><h2>This glucose is ${o.fbg<55?'severely low':'low'}</h2><p>If this is a current reading, take 15 grams of fast-acting sugar, such as half a cup of juice. Recheck in 15 minutes, and repeat if it is still under 70.</p><p style="margin-top:6px">${o.fbg<55?'Under 55, you may need help from someone else. Use glucagon if you have it. ':''}<b>Call 911</b> if you pass out, have a seizure or can't swallow safely.</p>${src('CDC, treating low blood sugar','https://www.cdc.gov/diabetes/treatment/treatment-low-blood-sugar-hypoglycemia.html')}</div>`);
+ if(o.preg){out.push(`<div class="box"><h2>This check isn't designed for pregnancy or the weeks after birth</h2><p>Healthy targets differ during this time. Your maternity care team can tell you which screenings and vaccines you need.</p></div>`);$('out').innerHTML=out.join('');last='';return}
+ if(t==null){const miss=Object.keys(NAME).filter(k=>r.s[k]==null);out.push(`<div class="box"><h2>${r.got?`${r.got} of 8 measures scored`:'Your results appear here'}</h2><p>${r.got?`Still needed for your overall score: ${miss.map(k=>NAME[k].toLowerCase()).join(', ')}.`:'Answer what you can. Results update as you go.'}</p>${r.n.bmi&&r.n.bmi<18.5?'<p class="hint" style="margin-top:8px">Your weight is in the underweight range, which this method does not score. Please talk with your doctor about it.</p>':''}</div>`)}
+ else{const c=2*Math.PI*56,b=band(t);out.push(`<div class="box big"><svg viewBox="0 0 138 138" role="img" aria-label="Score ${T} out of 100"><circle cx="69" cy="69" r="56" fill="none" stroke="var(--line)" stroke-width="13"/><circle cx="69" cy="69" r="56" fill="none" stroke="var(--${t<50?'worse':'accent'})" stroke-width="13" stroke-dasharray="${c*t/100} ${c}" transform="rotate(-90 69 69)"/><text x="69" y="76" text-anchor="middle" fill="var(--ink)" style="font:700 40px 'Space Grotesk',sans-serif">${T}</text><text x="69" y="95" text-anchor="middle" fill="var(--muted)" style="font:500 13px Inter,sans-serif">of 100</text></svg><div><h2>${b} heart and metabolic health</h2><p class="hint">${b==='High'?'Keep doing what works.':b==='Moderate'?'80 or more is high. The steps below show where you can gain most.':'Small steps count. Start with one below, and share this with your doctor.'}</p></div></div>`)}
+ const pts=Object.keys(NAME).filter(k=>r.s[k]!=null).sort((x,y)=>r.s[x]-r.s[y]);
+ const todo=pts.filter(k=>r.s[k]<100&&!(k==='nic'&&['75','50','25'].includes(o.nic)&&!o.shs)).slice(0,3);
+ if(todo.length)out.push(`<div class="box"><h2>Where to start</h2>${todo.map(k=>{const x=step(k,o,r);return`<div class="st"><h3>${x[0]}</h3><p>${x[1]}</p>${lk(x[2])}</div>`}).join('')}</div>`);
+ if(pts.length)out.push(`<div class="box"><h2>Your measures</h2>${Object.keys(NAME).map(k=>`<div class="m"><span>${NAME[k]}</span>${r.s[k]==null?'<em>Not scored yet</em>':`<div class="tr"><i class="${r.s[k]<50?'lo':''}" style="width:${r.s[k]}%"></i></div><b>${r.s[k]}</b>`}</div>`).join('')}</div>`);
+ if(o.age!=null&&o.sex)out.push(longevity(o,t));
+ const sv=services(o,r);if(sv)out.push(`<div class="box"><h2>Ask about these</h2><p class="hint">What the California Department of Public Health recommends for your age and sex. You may already be up to date.</p>${sv.map(g=>`<h3 class="sg">${g[0]}</h3>${g[1].map(x=>`<div class="sv"><b>${x[0]}</b><small>${x[1]}</small>${lk(x[2])}</div>`).join('')}`).join('')}<p style="margin-top:14px;font-size:15px"><a href="${MAP}" target="_blank" rel="noopener">See who recommends a service, and whether your plan covers it</a></p></div>`);
+ if(pts.length)out.push('<button type="button" class="cp" id="copy">Copy my summary</button><p class="hint" id="cm" style="margin-top:8px"></p>');
+ last=['PREVITY Longevity Check',t==null?`${r.got} of 8 measures scored`:`Score: ${T} of 100 (${band(t)})`,...pts.map(k=>`${NAME[k]}: ${r.s[k]}`),'','Where to start:',...todo.map(k=>'- '+step(k,o,r)[0]),...(sv?['','Ask about:',...sv.flatMap(g=>g[1].map(x=>`- ${x[0]}: ${x[1]}`))]:[]),'','General information, not medical advice.'].join('\n');
+ $('out').innerHTML=out.join('');
+ $('copy')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(last);$('cm').textContent='Copied. Paste it into a note or message for your doctor.'}catch(e){$('cm').textContent='Copying is blocked here. You can take a screenshot instead.'}});
+}
+const set=d=>{IDS.forEach(i=>$(i).value=d?.[i]??'');CK.forEach(i=>$(i).checked=!!d?.[i]);draw()};
+$('f').addEventListener('input',e=>{if(e.target.id==='dnone'&&e.target.checked)DIET.forEach((_,i)=>$('d'+i).checked=false);else if(/^d\d/.test(e.target.id)&&e.target.checked)$('dnone').checked=false;draw()});
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('demo').addEventListener('click',()=>set({age:'52',sex:'f',ft:'5',inch:'5',lb:'172',act:'80',sleep:'70',nic:'100',d1:1,d3:1,d6:1,d7:1,d8:1,d9:1,d14:1,d15:1,sbp:'132',dbp:'78',tc:'214',hdl:'54',a1c:'5.8'}));
+$('clear').addEventListener('click',()=>{set(null);$('age').focus()});
+const snap=()=>{const d={};IDS.forEach(i=>d[i]=$(i).value);CK.forEach(i=>d[i]=$(i).checked);return d};
+const hot=window.claude?.hot;hot?.snapshot?.(snap);hot?.ready?hot.ready(d=>set(d)):set(hot?.data);
+}
+</script>
+</body>
+</html>
