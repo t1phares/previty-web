@@ -63,6 +63,7 @@ select:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px}
 #mine h2{font-size:clamp(24px,3.2vw,32px);margin:32px 0 12px}
 #mine h2:first-child{margin-top:0}
 .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}.grid .item{margin:0}
 .item h3{font-size:19px}
 .item p{margin:6px 0 0;max-width:72ch}
 .item a{display:inline-block;padding:8px 0 2px;font-weight:600}
@@ -165,7 +166,7 @@ function render(a,p){
       <div>
         <div class="stance">${esc(STANCE[r.stance]||r.stance)}${r.grade?': '+esc(r.grade):''}</div>
         ${rf.length?`<p class="meta"><b>Applies if:</b> ${rf.map(esc).join('; ')}</p>`:''}
-        <p class="meta"><b>In effect since</b> ${esc(month(r.effective_at))} · reviewed ${esc(fmt(r.reviewed_at))}</p>
+        <p class="meta"><b>In effect since</b> ${esc(month(r.effective_at))} · reviewed ${esc(new Date(r.reviewed_at).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}))}</p>
         ${r.legal_note?`<div class="legal">${esc(r.legal_note)}</div>`:''}
         <p class="ex">${esc(r.source_excerpt)} <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Source</a></p>
       </div></article>`;
@@ -201,7 +202,50 @@ rsv_vaccine_older_adults:['RSV','About the RSV vaccine (CDPH)',CDPH+'dcdc/immuni
 rotavirus_vaccine:['Rotavirus','About rotavirus (CDPH)',CDPH+'dcdc/immunization/rotavirus/'],
 hep_a_vaccine:['Hepatitis A','About hepatitis A (CDPH)',CDPH+'dcdc/immunization/hepatitis-a/'],
 menacwy_vaccine:['Meningitis (MenACWY)','About meningococcal disease (CDPH)',CDPH+'dcdc/immunization/meningococcal/'],
-hpv_vaccine:['HPV','About the HPV vaccine (CDPH)',CDPH+'dcdc/immunization/human-papillomavirus-hpv/']};
+hpv_vaccine:['HPV','About the HPV vaccine (CDPH)',CDPH+'dcdc/immunization/human-papillomavirus-hpv/'],
+anxiety_screening_adults:['Anxiety','Take a free screening (Mental Health America)','https://screening.mhanational.org/screening-tools/anxiety/'],
+drug_use_screening:['Drug use','Find support and treatment (FindTreatment.gov)','https://findtreatment.gov/'],
+hiv_screening:['HIV test','Find testing (CDC)','https://www.cdc.gov/hiv/testing/index.html'],
+hep_c_screening:['Hepatitis C test','About the test (CDC)','https://www.cdc.gov/hepatitis-c/testing/index.html'],
+osteoporosis_screening:['Bone density','About the scan and who needs it (CDC)','https://www.cdc.gov/radiation-health/data-research/facts-stats/dexa-scan.html'],
+partner_violence_screening:['Safety in your relationship','Talk to someone now (National Domestic Violence Hotline)','https://www.thehotline.org/'],
+aaa_screening:['Abdominal aortic aneurysm','About aortic aneurysm (MedlinePlus)','https://medlineplus.gov/aorticaneurysm.html'],
+brca_risk_assessment:['Inherited cancer risk (BRCA)','See who is at higher risk (CDC)','https://www.cdc.gov/breast-ovarian-cancer-hereditary/risk-factors/index.html'],
+breast_cancer_medication:['Medicine to lower breast cancer risk','Risk calculator to use with your doctor (National Cancer Institute)','https://bcrisktool.cancer.gov/'],
+heart_healthy_counseling:['Healthy eating and activity','Preventing heart disease (CDC)','https://www.cdc.gov/heart-disease/prevention/index.html'],
+weight_loss_support_adults:['Weight loss support','Steps for losing weight (CDC)','https://www.cdc.gov/healthy-weight-growth/losing-weight/index.html'],
+tobacco_cessation:['Quitting tobacco','Get free help to quit (Kick It California)','https://www.kickitca.org/'],
+fall_prevention:['Preventing falls','Tips and checklists (CDC)','https://www.cdc.gov/steadi/patient-resources/index.html'],
+folic_acid:['Folic acid','About folic acid (CDC)','https://www.cdc.gov/folic-acid/about/index.html'],
+chlamydia_gonorrhea_screening:['Chlamydia and gonorrhea test','About STI testing (CDC)','https://www.cdc.gov/sti/testing/index.html'],
+syphilis_screening:['Syphilis test','About STI testing (CDC)','https://www.cdc.gov/sti/testing/index.html'],
+sti_counseling:['Preventing STIs','How to prevent STIs (CDC)','https://www.cdc.gov/sti/prevention/index.html'],
+hep_b_screening:['Hepatitis B test','About the test (CDC)','https://www.cdc.gov/hepatitis-b/testing/index.html'],
+tb_screening:['Tuberculosis (TB) test','About the test (CDC)','https://www.cdc.gov/tb/testing/index.html'],
+skin_cancer_counseling:['Sun protection','How to lower the risk (CDC)','https://www.cdc.gov/skin-cancer/prevention/index.html'],
+vision_screening_children:['Vision','About lazy eye (MedlinePlus)','https://medlineplus.gov/amblyopia.html'],
+fluoride_children:['Healthy teeth','Tips for children (CDC)','https://www.cdc.gov/oral-health/prevention/oral-health-tips-for-children.html'],
+anxiety_screening_children:['Anxiety','Take a free screening as a parent (Mental Health America)','https://screening.mhanational.org/screening-tools/parent/'],
+depression_screening_teens:['Depression','About teen depression (MedlinePlus)','https://medlineplus.gov/teendepression.html'],
+tobacco_prevention_children:['Staying tobacco-free','Free help for teens and parents (Kick It California)','https://www.kickitca.org/'],
+weight_support_children:['Healthy weight support','Tips for families (CDC)','https://www.cdc.gov/healthy-weight-growth/tips-parents-caregivers/index.html'],
+newborn_eye_ointment:['Newborn eye ointment','Read the full list (CDPH)',CDPH+'dcdc/publichealth4all/uspstf-recommendations/'],
+shingles_vaccine:['Shingles','About shingles (CDPH)',CDPH+'dcdc/immunization/zoster/'],
+pneumococcal_vaccine_adults:['Pneumococcal','About pneumococcal disease (CDPH)',CDPH+'dcdc/immunization/pneumococcal-disease/'],
+td_tdap_vaccine_adults:['Tetanus and whooping cough','About whooping cough (CDPH)',CDPH+'dcdc/immunization/pertussis/'],
+hep_b_vaccine_adults:['Hepatitis B','About hepatitis B (CDPH)',CDPH+'dcdc/immunization/hepatitis-b/'],
+hep_a_vaccine_adults:['Hepatitis A','About hepatitis A (CDPH)',CDPH+'dcdc/immunization/hepatitis-a/'],
+mmr_vaccine_adults:['Measles, mumps and rubella','About measles (CDPH)',CDPH+'dcdc/immunization/measles/'],
+varicella_vaccine_adults:['Chickenpox','About chickenpox (CDPH)',CDPH+'dcdc/immunization/varicella/'],
+mpox_vaccine:['Mpox','About mpox (CDPH)',CDPH+'dcdc/mpox/'],
+hep_b_vaccine_series:['Hepatitis B','About hepatitis B (CDPH)',CDPH+'dcdc/immunization/hepatitis-b/'],
+dtap_vaccine:['Diphtheria, tetanus and whooping cough','Shots for babies (CDPH)',CDPH+'dcdc/immunization/babies/'],
+hib_vaccine:['Hib','Shots for babies (CDPH)',CDPH+'dcdc/immunization/babies/'],
+pneumococcal_vaccine_children:['Pneumococcal','Shots for babies (CDPH)',CDPH+'dcdc/immunization/babies/'],
+polio_vaccine:['Polio','About the polio vaccine (CDC)','https://www.cdc.gov/polio/vaccines/index.html'],
+mmr_vaccine_children:['Measles, mumps and rubella','About measles (CDPH)',CDPH+'dcdc/immunization/measles/'],
+varicella_vaccine_children:['Chickenpox','About chickenpox (CDPH)',CDPH+'dcdc/immunization/varicella/'],
+tdap_vaccine_preteen:['Tetanus and whooping cough','Shots for preteens and teens (CDPH)',CDPH+'dcdc/immunization/preteen/']};
 let mineData=null;
 async function mine(){
   const p=params(), box=$('mine');
@@ -214,11 +258,14 @@ async function mine(){
   const hit=mineData.r.filter(r=>{const a=r.population||{};return r.stance==='recommend'&&MORE[r.service_id]&&r.effective_at<=t&&(!r.superseded_at||r.superseded_at>t)
     &&(a.age_min==null||q.p_age>=a.age_min)&&(a.age_max==null||q.p_age<=a.age_max)&&[undefined,null,'any',q.p_sex].includes(a.sex)})
     .sort((a,b)=>order.indexOf(a.service_id)-order.indexOf(b.service_id));
+  /* The child schedule runs through age 18; at 18 the reader is the patient. */
+  const own=t=>q.p_age<18?t:t.replace(/your child has/g,'you have').replace(', has never',', have never').replace(' or is close',' or are close');
   const cond=r=>(r.population.risk_factors||[]).length>0, vac=r=>cat[r.service_id]==='immunization';
-  const item=r=>{const m=MORE[r.service_id];return `<div class="item"><h3>${esc(m[0])}${vac(r)&&cond(r)?' vaccine':''}</h3>${cond(r)?`<p><b>If</b> ${r.population.risk_factors.map(esc).join('; ')}:</p>`:''}<p>${esc(r.grade)}</p><a href="${esc(m[2])}" target="_blank" rel="noopener">${esc(m[1])}</a></div>`};
-  const who=q.p_age<18?"Your child's":'Your', sec=(h,l)=>l.length?`<h2>${h}</h2>${l.map(item).join('')}`:'';
-  box.innerHTML=(sec(who+' recommended screenings',hit.filter(r=>!cond(r)&&!vac(r)))+sec(who+' recommended vaccines',hit.filter(r=>!cond(r)&&vac(r)))+sec('Also recommended if this fits '+(q.p_age<18?'your child':'you'),hit.filter(cond))||'<p class="empty">None of the 20 services in this tool are due at this age.</p>')
-    +`<p class="meta">This follows the California Department of Public Health (CDPH) and covers 20 common services, not everything you may need. Your history, or being pregnant, can change what is right for you, so go over the list with your doctor.</p>
+  const item=r=>{const m=MORE[r.service_id];return `<div class="item"><h3>${esc(m[0])}${vac(r)&&cond(r)?' vaccine':''}</h3>${cond(r)?`<p><b>If</b> ${r.population.risk_factors.map(own).map(esc).join('; ')}:</p>`:''}<p>${esc(r.grade)}</p><a href="${esc(m[2])}" target="_blank" rel="noopener">${esc(m[1])}</a></div>`};
+  const who=q.p_age<18?"Your child's":'Your', sec=(h,l)=>l.length?`<h2>${h}</h2><div class="grid">${l.map(item).join('')}</div>`:'';
+  box.innerHTML=(sec(who+' recommended screenings',hit.filter(r=>!cond(r)&&!vac(r)))+sec(who+' recommended vaccines',hit.filter(r=>!cond(r)&&vac(r)))+sec('Also recommended if this fits '+(q.p_age<18?'your child':'you'),hit.filter(cond))||'<p class="empty">Nothing on the list is due at this age.</p>')
+    +`<p class="meta">This follows the California Department of Public Health (CDPH). It does not list the extra care recommended in pregnancy or for some health conditions, so go over it with your doctor. <a href="${CDPH}dcdc/immunization/pregnancy/" target="_blank" rel="noopener">Vaccines in pregnancy (CDPH)</a></p>
+    ${q.p_age<19?'<p class="meta"><b>Behind on vaccines?</b> Your doctor can plan catch-up doses.</p>':''}
     <p class="meta"><b>Cost:</b> California plans that follow state insurance rules must cover these at no cost to you. Self-insured employer plans and Medicare have their own rules, so check with your plan.</p>`;
 }
 
