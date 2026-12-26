@@ -67,6 +67,14 @@ select:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px}
 .item h3{font-size:19px}
 .item p{margin:6px 0 0;max-width:72ch}
 .item a{display:inline-block;padding:8px 0 2px;font-weight:600}
+#ask{background:var(--tint);border-radius:14px;padding:16px 20px;margin:0 0 14px}
+#ask>summary{cursor:pointer;font-weight:600;padding:4px 0}
+#ask fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px}
+#ask legend{float:left;padding:0;flex:1 1 320px;max-width:64ch}
+#ask .yn{display:flex;gap:8px}
+#ask .yn label{display:inline-flex;flex-direction:row;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:15px;cursor:pointer}
+#ask input{width:auto;min-height:0;margin:0;accent-color:var(--accent)}
+#ask button{font:600 15px Inter,system-ui,sans-serif;color:var(--accent);background:none;border:0;padding:10px 0;min-height:44px;cursor:pointer;text-decoration:underline}
 #cmp{border-top:1px solid var(--line);padding:18px 0;margin-bottom:24px}
 #cmp>summary{cursor:pointer;font:600 18px "Space Grotesk",system-ui,sans-serif;padding:8px 0}
 #out{margin:28px 0 20px}
@@ -246,6 +254,29 @@ polio_vaccine:['Polio','About the polio vaccine (CDC)','https://www.cdc.gov/poli
 mmr_vaccine_children:['Measles, mumps and rubella','About measles (CDPH)',CDPH+'dcdc/immunization/measles/'],
 varicella_vaccine_children:['Chickenpox','About chickenpox (CDPH)',CDPH+'dcdc/immunization/varicella/'],
 tdap_vaccine_preteen:['Tetanus and whooping cough','Shots for preteens and teens (CDPH)',CDPH+'dcdc/immunization/preteen/']};
+/* Optional questions, adults only. An item is left out only when every question listed for it is answered No.
+   Items whose condition the questions do not fully cover are never left out. */
+const ASK=[
+['smoke','Do you smoke, vape or use tobacco, or did you in the past?'],
+['health','Do you have a long-term health condition, such as heart, lung, liver or kidney disease, diabetes, high blood pressure or high cholesterol, or live in a care home?'],
+['immune','Do you have a weakened immune system, for example from HIV, cancer treatment, a transplant or a medicine?'],
+['weight','Is your weight above the healthy range for your height?'],
+['family','Have you or a close relative had breast, ovarian, tubal or peritoneal cancer, or do you have Ashkenazi Jewish ancestry?'],
+['sti','Could you be at risk for HIV, hepatitis or an STI? Examples are a new partner, more than one partner, sex without condoms, a partner with an infection, or shared needles.'],
+['born','Were you born in, or have you lived in, a country where TB or hepatitis B is common, or have you lived in a shelter, jail or prison, or with someone who has hepatitis B?'],
+['meno','Are you past menopause?'],
+['preg','Do you plan to, or could you, become pregnant?'],
+['falls','Have you fallen in the past year, or do you feel unsteady or worry about falling?']];
+const NEEDS={lung_cancer_screening:['smoke'],aaa_screening:['smoke'],tobacco_cessation:['smoke'],
+heart_healthy_counseling:['smoke','health','weight'],
+diabetes_screening:['weight'],weight_loss_support_adults:['weight'],
+rsv_vaccine_older_adults:['health','immune','weight'],shingles_vaccine:['immune'],
+brca_risk_assessment:['family'],hiv_prep:['sti'],sti_counseling:['sti'],syphilis_screening:['sti','immune'],
+hep_b_screening:['sti','immune','born'],tb_screening:['born'],
+osteoporosis_screening:['meno'],folic_acid:['preg'],fall_prevention:['falls']};
+const DONE={hpv_vaccine:'HPV',menacwy_vaccine:'Meningitis (since age 16)',hep_b_vaccine_adults:'Hepatitis B',hep_a_vaccine_adults:'Hepatitis A',mmr_vaccine_adults:'Measles, mumps and rubella',varicella_vaccine_adults:'Chickenpox'};
+const ans={}; let done=new Set(), askOpen=false;
+const needs=(r,age)=>r.service_id==='chlamydia_gonorrhea_screening'&&age>=25?['sti']:NEEDS[r.service_id]||[];
 let mineData=null;
 async function mine(){
   const p=params(), box=$('mine');
@@ -263,11 +294,28 @@ async function mine(){
   const cond=r=>(r.population.risk_factors||[]).length>0, vac=r=>cat[r.service_id]==='immunization';
   const item=r=>{const m=MORE[r.service_id];return `<div class="item"><h3>${esc(m[0])}${vac(r)&&cond(r)?' vaccine':''}</h3>${cond(r)?`<p><b>If</b> ${r.population.risk_factors.map(own).map(esc).join('; ')}:</p>`:''}<p>${esc(r.grade)}</p><a href="${esc(m[2])}" target="_blank" rel="noopener">${esc(m[1])}</a></div>`};
   const who=q.p_age<18?"Your child's":'Your', sec=(h,l)=>l.length?`<h2>${h}</h2><div class="grid">${l.map(item).join('')}</div>`:'';
-  box.innerHTML=(sec(who+' recommended screenings',hit.filter(r=>!cond(r)&&!vac(r)))+sec(who+' recommended vaccines',hit.filter(r=>!cond(r)&&vac(r)))+sec('Also recommended if this fits '+(q.p_age<18?'your child':'you'),hit.filter(cond))||'<p class="empty">Nothing on the list is due at this age.</p>')
+  const all=hit.filter(cond), adult=q.p_age>=18;
+  const out=r=>adult&&(done.has(r.service_id)||(n=>n.length>0&&n.every(k=>ans[k]==='no'))(needs(r,q.p_age)));
+  const yes=r=>needs(r,q.p_age).some(k=>ans[k]==='yes');
+  const keep=all.filter(r=>!out(r)).sort((x,y)=>(adult?yes(y)-yes(x):0)), gone=all.filter(out);
+  const keys=new Set(all.flatMap(r=>needs(r,q.p_age))), qs=ASK.filter(([k])=>keys.has(k)), ds=[...new Set(all.map(r=>r.service_id))].filter(s=>DONE[s]);
+  const ask=adult&&(qs.length||ds.length)?`<details id="ask"${askOpen?' open':''}><summary>Answer a few questions to shorten this list (optional)</summary>
+    <p class="meta">Skip any you are not sure about, and that item stays on your list. Your answers stay on this page. They are not saved or sent.</p>
+    ${qs.map(([k,t])=>`<fieldset><legend>${esc(t)}</legend><span class="yn">${['yes','no'].map(v=>`<label><input type="radio" name="a-${k}" value="${v}"${ans[k]===v?' checked':''}>${v==='yes'?'Yes':'No'}</label>`).join('')}</span></fieldset>`).join('')}
+    ${ds.length?`<fieldset><legend>Which of these vaccines have you already finished?</legend><span class="yn" style="flex-wrap:wrap">${ds.map(s=>`<label><input type="checkbox" name="d-${s}"${done.has(s)?' checked':''}>${esc(DONE[s])}</label>`).join('')}</span></fieldset>`:''}
+    <button type="button" id="clear">Clear my answers</button></details>`:'';
+  const left=gone.length?`<p class="meta"><b>Left out because of your answers:</b> ${gone.map(r=>esc(MORE[r.service_id][0])+(vac(r)?' vaccine':'')).join(', ')}.</p>`:'';
+  const f=document.activeElement, fk=f&&f.closest&&f.closest('#ask')?[f.name,f.value,f.id]:null;
+  box.innerHTML=(sec(who+' recommended screenings',hit.filter(r=>!cond(r)&&!vac(r)))+sec(who+' recommended vaccines',hit.filter(r=>!cond(r)&&vac(r)))
+    +(all.length?`<h2>Also recommended if this fits ${adult?'you':'your child'}</h2>${ask}${keep.length?`<div class="grid">${keep.map(item).join('')}</div>`:''}${left}`:'')||'<p class="empty">Nothing on the list is due at this age.</p>')
     +`<p class="meta">This follows the California Department of Public Health (CDPH). It does not list the extra care recommended in pregnancy or for some health conditions, so go over it with your doctor. <a href="${CDPH}dcdc/immunization/pregnancy/" target="_blank" rel="noopener">Vaccines in pregnancy (CDPH)</a></p>
     ${q.p_age<19?'<p class="meta"><b>Behind on vaccines?</b> Your doctor can plan catch-up doses.</p>':''}
     <p class="meta"><b>Cost:</b> California plans that follow state insurance rules must cover these at no cost to you. Self-insured employer plans and Medicare have their own rules, so check with your plan.</p>`;
+  if(fk){const t=[...box.querySelectorAll('#ask input,#ask button,#ask summary')].find(x=>x.name===fk[0]&&(x.type==='checkbox'||x.value===fk[1])&&x.id===fk[2]);if(t)t.focus({preventScroll:true})}
 }
+$('mine').addEventListener('change',e=>{const n=e.target.name||'';if(n.startsWith('a-'))ans[n.slice(2)]=e.target.value;else if(n.startsWith('d-'))e.target.checked?done.add(n.slice(2)):done.delete(n.slice(2));else return;mine()});
+$('mine').addEventListener('click',e=>{if(e.target.id==='clear'){for(const k in ans)delete ans[k];done=new Set();mine()}});
+$('mine').addEventListener('toggle',e=>{if(e.target.id==='ask')askOpen=e.target.open},true);
 
 let seq=0;
 async function run(){
@@ -281,8 +329,11 @@ async function run(){
 
 $('asof').value=$('asof').value||today();
 $('mode').textContent=SNAP?`Preview with a snapshot of the Map's data from ${fmt(SNAP.taken_at)}.`:'';
-for(const i of ['f','f2']){$(i).addEventListener('submit',e=>e.preventDefault());$(i).addEventListener('change',()=>{mine();run()})}
-$('age').addEventListener('input',()=>{mine();run()});
+/* Redraw the list only when age or sex changed, so leaving the age box never swallows a click. */
+let lastKey='';
+function refresh(){const p=params(),k=p.p_age+'|'+p.p_sex;if(k!==lastKey){lastKey=k;mine()}}
+for(const i of ['f','f2']){$(i).addEventListener('submit',e=>e.preventDefault());$(i).addEventListener('change',()=>{refresh();run()})}
+$('age').addEventListener('input',()=>{refresh();run()});
 mine();
 loadServices().then(run).catch(e=>{$('service').innerHTML='<option value="">Services unavailable</option>';$('out').innerHTML=`<p class="empty">Could not load the Map. ${esc(e.message)}</p>`});
 }

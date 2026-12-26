@@ -157,7 +157,7 @@ function services(o,r){
  if(!o.bpm)add(1,'Blood pressure check','All adults.',L.bpm);
  if(a>=35&&a<=70&&b>=25&&!o.dm)add(1,'Prediabetes and diabetes','Ages 35 to 70 with overweight or obesity.',['Take the 1-minute risk test (CDC)','https://www.cdc.gov/prediabetes/risktest/index.html']);
  if(o.cvd)add(1,'Medicines to prevent another event','Ask your doctor which ones you should be on, and about cardiac rehab.',L.hd);
- else if(a>=40&&a<=75&&!o.chm)add(1,'Statin discussion','Ages 40 to 75, if you have a risk factor and a 10-year heart risk of 10% or more. Ask your doctor to work it out with you.',L.prev);
+ else if(a>=40&&a<=75&&!o.chm)add(1,'Statin discussion','If you’re 40 to 75, ask your doctor to check your cholesterol and estimate your risk of heart attack and stroke. Then decide together whether a statin makes sense.',L.prev);
  if(!f&&a>=65&&a<=75&&smoked)add(1,'Abdominal aortic aneurysm','One ultrasound for men 65 to 75 who ever smoked.',['See the recommendation',US+'abdominal-aortic-aneurysm-screening']);
  if(f&&a>=65)add(1,'Bone density','Women 65 and older.',['See the recommendation',US+'osteoporosis-screening']);
  else if(f&&a>=50)add(1,'Bone density','Before 65 only if you are past menopause and at higher risk of a fracture.',['See the recommendation',US+'osteoporosis-screening']);
