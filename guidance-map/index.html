@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PREVITY Prevention Guidance Map</title>
-<meta name="claude:search" content="A prevention guidance lookup: pick a preventive service, enter an age, sex and health plan type, and see what each guidance body recommends, whether it applies, and whether California plans must cover it at no cost. Every answer links to its source. Looks like a clean clinical reference tool with a form on top and a comparison list below.">
+<meta name="claude:search" content="A prevention lookup: enter an age and sex to see recommended screenings and vaccines in plain language, each with a link for more guidance. A section below compares what each guidance body says and whether California plans must cover it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -30,12 +30,12 @@ header p{margin:8px 0 0;max-width:640px;color:light-dark(#C9D4D2,#3E4B4D)}
 <header><div class="wrap">
 <div class="mark">PREVITY™</div>
 <h1>Prevention Guidance Map</h1>
-<p>Who recommends a preventive service, for whom, and whether California plans must cover it. Every answer links to its source.</p>
+<p>See the screenings and vaccines recommended for you, in plain language.</p>
 <div class="preview" id="mode"></div>
 </div></header>
 
 <style>
-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:-18px 0 0;position:relative}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;position:relative}
 label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--muted)}
 select,input{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
 select:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px}
@@ -45,16 +45,30 @@ select:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px}
 </style>
 <main class="wrap">
 <form id="f" novalidate>
+<label>Age<span class="age"><input id="age" type="number" min="0" max="120" step="any" inputmode="decimal" aria-label="Age"><select id="ageUnit" aria-label="Age unit"><option value="y">years</option><option value="m">months</option></select></span></label>
+<label>Sex<select id="sex"><option value="">Choose</option><option value="female">Female</option><option value="male">Male</option></select></label>
+</form>
+<section id="mine" aria-live="polite"></section>
+<details id="cmp"><summary>Compare the guidance and coverage</summary>
+<p class="meta">See what each organization says about one service, and whether California plans must cover it.</p>
+<form id="f2" novalidate>
 <label class="wide">Preventive service<select id="service" required><option value="">Loading services…</option></select></label>
-<label>Age<span class="age"><input id="age" type="number" min="0" max="120" step="any" inputmode="decimal" value="50" aria-label="Age"><select id="ageUnit" aria-label="Age unit"><option value="y">years</option><option value="m">months</option></select></span></label>
-<label>Sex<select id="sex"><option value="">Any</option><option value="female">Female</option><option value="male">Male</option></select></label>
-<label>State<select id="state"><option value="CA">California</option></select></label>
 <label>Health plan<select id="plan"><option value="fully_insured">Fully insured (individual or employer plan)</option><option value="self_insured_erisa">Self-insured employer plan</option><option value="medicare">Medicare</option></select></label>
 <label>As of<input id="asof" type="date"></label>
 </form>
 
 <style>
-#out{margin:28px 0 40px}
+#f{margin-top:-18px}#f2{margin:16px 0 0}
+#mine{margin:28px 0}
+#mine h2{font-size:clamp(24px,3.2vw,32px);margin:32px 0 12px}
+#mine h2:first-child{margin-top:0}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:10px}
+.item h3{font-size:19px}
+.item p{margin:6px 0 0;max-width:72ch}
+.item a{display:inline-block;padding:8px 0 2px;font-weight:600}
+#cmp{border-top:1px solid var(--line);padding:18px 0;margin-bottom:24px}
+#cmp>summary{cursor:pointer;font:600 18px "Space Grotesk",system-ui,sans-serif;padding:8px 0}
+#out{margin:28px 0 20px}
 .sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:16px}
 .sum h2{font-size:clamp(24px,3.2vw,32px)}
 .pill{display:inline-block;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--tint);color:var(--accent)}
@@ -76,6 +90,7 @@ select:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px}
 .chip{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--muted)}
 </style>
 <section id="out" aria-live="polite"><p class="empty">Choose a service to see the guidance.</p></section>
+</details>
 </main>
 
 <style>
@@ -97,9 +112,11 @@ const SHORT={uspstf:'USPSTF',acip:'CDC / ACIP',aap:'AAP',cdph:'California (CDPH)
 const STANCE={recommend:'Recommends',shared_decision:'Shared decision',against:'Recommends against',insufficient:'Evidence insufficient',not_addressed:'Not addressed'};
 const RULE={no_cost_required:'No cost to you',plan_discretion:'Up to your plan',not_required:'Not required',unclear:'Unclear'};
 const PLAN={fully_insured:'fully insured plans',self_insured_erisa:'self-insured employer plans',medicare:'Medicare'};
-const AGREE={no_match:'Does not apply at this age or sex',single_source:'One body has reviewed this',all_agree:'Reviewed bodies agree',differ:'Reviewed bodies differ'};
+const AGREE={no_match:'Does not apply at this age or sex',single_source:'One body has reviewed this',all_agree:'All reviewed bodies recommend this; compare the details',differ:'Reviewed bodies differ'};
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const fmt=d=>d?new Date(d.slice(0,10)+'T12:00:00').toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}):'';
+
+const month=d=>d?new Date(d.slice(0,10)+'T12:00:00').toLocaleDateString('en-US',{year:'numeric',month:'long'}):'';
 
 async function api(path,body){
   const r=await fetch(C.supabaseUrl.replace(/\/$/,'')+path,{method:body?'POST':'GET',headers:{apikey:C.supabaseKey,'Content-Type':'application/json',...(C.supabaseKey.split('.').length===3?{Authorization:'Bearer '+C.supabaseKey}:{})},body:body?JSON.stringify(body):undefined});
@@ -133,7 +150,7 @@ async function loadServices(){
 function params(){
   const raw=parseFloat($('age').value);
   const age=Number.isFinite(raw)?(+($('ageUnit').value==='m'?raw/12:raw).toFixed(3)):null;
-  return {p_service:$('service').value,p_age:age,p_sex:$('sex').value||null,p_state:$('state').value,p_plan_type:$('plan').value,p_as_of:$('asof').value||today()};
+  return {p_service:$('service').value,p_age:age,p_sex:$('sex').value||null,p_state:'CA',p_plan_type:$('plan').value,p_as_of:$('asof').value||today()};
 }
 
 function render(a,p){
@@ -148,7 +165,7 @@ function render(a,p){
       <div>
         <div class="stance">${esc(STANCE[r.stance]||r.stance)}${r.grade?': '+esc(r.grade):''}</div>
         ${rf.length?`<p class="meta"><b>Applies if:</b> ${rf.map(esc).join('; ')}</p>`:''}
-        <p class="meta"><b>In effect since</b> ${esc(fmt(r.effective_at))} · reviewed ${esc(fmt(r.reviewed_at))}</p>
+        <p class="meta"><b>In effect since</b> ${esc(month(r.effective_at))} · reviewed ${esc(fmt(r.reviewed_at))}</p>
         ${r.legal_note?`<div class="legal">${esc(r.legal_note)}</div>`:''}
         <p class="ex">${esc(r.source_excerpt)} <a href="${esc(r.source_url)}" target="_blank" rel="noopener">Source</a></p>
       </div></article>`;
@@ -158,8 +175,51 @@ function render(a,p){
     ${recs.length?recs.map(row).join(''):'<p class="empty">No body has been reviewed for this service yet.</p>'}
     ${a.not_yet_reviewed.length?`<p class="meta" style="margin-top:14px"><b>Not yet reviewed:</b></p><div class="chips">${a.not_yet_reviewed.map(id=>`<span class="chip">${esc(SHORT[id]||id)}</span>`).join('')}</div>`:''}
     <div class="cov"><h3>Coverage: California, ${esc(PLAN[p.p_plan_type]||p.p_plan_type)}</h3>
-    ${c?`<div class="rule">${esc(RULE[c.rule]||c.rule)}</div><p class="meta">${esc(c.basis)}${c.reference_date?` Pinned to guidance in effect on ${esc(fmt(c.reference_date))}.`:''} <a href="${esc(c.source_url)}" target="_blank" rel="noopener">Source</a></p>`
+    ${c?`<div class="rule">${esc(RULE[c.rule]||c.rule)}</div><p class="meta">${esc(c.basis)}${c.reference_date?` The baseline is guidance in effect on ${esc(fmt(c.reference_date))}.`:''} <a href="${esc(c.source_url)}" target="_blank" rel="noopener">Source</a></p>`
        :'<p class="meta">Not yet reviewed for this plan type.</p>'}</div>`;
+}
+
+/* Plain names and one link for further guidance, by service. */
+const CDPH='https://www.cdph.ca.gov/cid/';
+const MORE={
+crc_screening:['Colorectal cancer','Compare the tests (CDC)','https://www.cdc.gov/colorectal-cancer/screening/index.html'],
+breast_cancer_screening:['Breast cancer','About mammograms (CDC)','https://www.cdc.gov/breast-cancer/screening/index.html'],
+cervical_cancer_screening:['Cervical cancer','Read the full advice (CDPH)',CDPH+'dcdc/publichealth4all/uspstf-recommendations/'],
+lung_cancer_screening:['Lung cancer','About the scan (CDC)','https://www.cdc.gov/lung-cancer/screening/index.html'],
+bp_screening:['Blood pressure','Check it at home (American Heart Association)','https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/monitoring-your-blood-pressure-at-home'],
+statin_primary_prevention:['Statin to prevent heart attack and stroke','Heart risk calculator to use with your doctor (American Heart Association)','https://professional.heart.org/en/guidelines-and-statements/prevent-calculator'],
+diabetes_screening:['Prediabetes and diabetes','Take the 1-minute risk test (CDC)','https://www.cdc.gov/prediabetes/risktest/index.html'],
+depression_screening_adults:['Depression','Take a free screening (Mental Health America)','https://screening.mhanational.org/screening-tools/depression/'],
+hiv_prep:['HIV prevention','About PrEP and where to get it (CDPH)',CDPH+'doa/oa_prev_prep/'],
+unhealthy_alcohol_screening:['Alcohol use','Check your drinking (NIH)','https://rethinkingdrinking.niaaa.nih.gov/'],
+hep_b_birth_dose:['Hepatitis B','About hepatitis B (CDPH)',CDPH+'dcdc/immunization/hepatitis-b/'],
+covid19_vaccine_children:['COVID-19','See vaccine timing (CDPH)',CDPH+'dcdc/respiratory-viruses/covid-19-vaccine-timing/'],
+covid19_vaccine_adults:['COVID-19','See vaccine timing (CDPH)',CDPH+'dcdc/respiratory-viruses/covid-19-vaccine-timing/'],
+influenza_vaccine:['Flu','About the flu vaccine (CDPH)',CDPH+'dcdc/immunization/influenza/'],
+rsv_infant_protection:['RSV','About RSV protection (CDPH)',CDPH+'dcdc/immunization/rsv/'],
+rsv_vaccine_older_adults:['RSV','About the RSV vaccine (CDPH)',CDPH+'dcdc/immunization/rsv/'],
+rotavirus_vaccine:['Rotavirus','About rotavirus (CDPH)',CDPH+'dcdc/immunization/rotavirus/'],
+hep_a_vaccine:['Hepatitis A','About hepatitis A (CDPH)',CDPH+'dcdc/immunization/hepatitis-a/'],
+menacwy_vaccine:['Meningitis (MenACWY)','About meningococcal disease (CDPH)',CDPH+'dcdc/immunization/meningococcal/'],
+hpv_vaccine:['HPV','About the HPV vaccine (CDPH)',CDPH+'dcdc/immunization/human-papillomavirus-hpv/']};
+let mineData=null;
+async function mine(){
+  const p=params(), box=$('mine');
+  if(p.p_age==null||p.p_age<0||!p.p_sex){box.innerHTML='<p class="empty">Enter an age and sex to see the list.</p>';return}
+  try{
+    mineData=mineData||(SNAP?{r:SNAP.recommendations.filter(r=>r.body_id==='cdph'),s:SNAP.services}
+      :await Promise.all([api('/rest/v1/recommendations?body_id=eq.cdph&select=service_id,population,stance,grade,effective_at,superseded_at'),api('/rest/v1/services?select=id,category')]).then(([r,s])=>({r,s})));
+  }catch(e){box.innerHTML=`<p class="empty">Could not load the list right now. ${esc(e.message)}</p>`;return}
+  const t=today(), cat=Object.fromEntries(mineData.s.map(s=>[s.id,s.category])), q=params(), order=Object.keys(MORE);
+  const hit=mineData.r.filter(r=>{const a=r.population||{};return r.stance==='recommend'&&MORE[r.service_id]&&r.effective_at<=t&&(!r.superseded_at||r.superseded_at>t)
+    &&(a.age_min==null||q.p_age>=a.age_min)&&(a.age_max==null||q.p_age<=a.age_max)&&[undefined,null,'any',q.p_sex].includes(a.sex)})
+    .sort((a,b)=>order.indexOf(a.service_id)-order.indexOf(b.service_id));
+  const cond=r=>(r.population.risk_factors||[]).length>0, vac=r=>cat[r.service_id]==='immunization';
+  const item=r=>{const m=MORE[r.service_id];return `<div class="item"><h3>${esc(m[0])}${vac(r)&&cond(r)?' vaccine':''}</h3>${cond(r)?`<p><b>If</b> ${r.population.risk_factors.map(esc).join('; ')}:</p>`:''}<p>${esc(r.grade)}</p><a href="${esc(m[2])}" target="_blank" rel="noopener">${esc(m[1])}</a></div>`};
+  const who=q.p_age<18?"Your child's":'Your', sec=(h,l)=>l.length?`<h2>${h}</h2>${l.map(item).join('')}`:'';
+  box.innerHTML=(sec(who+' recommended screenings',hit.filter(r=>!cond(r)&&!vac(r)))+sec(who+' recommended vaccines',hit.filter(r=>!cond(r)&&vac(r)))+sec('Also recommended if this fits '+(q.p_age<18?'your child':'you'),hit.filter(cond))||'<p class="empty">None of the 20 services in this tool are due at this age.</p>')
+    +`<p class="meta">This follows the California Department of Public Health (CDPH) and covers 20 common services, not everything you may need. Your history, or being pregnant, can change what is right for you, so go over the list with your doctor.</p>
+    <p class="meta"><b>Cost:</b> California plans that follow state insurance rules must cover these at no cost to you. Self-insured employer plans and Medicare have their own rules, so check with your plan.</p>`;
 }
 
 let seq=0;
@@ -174,9 +234,9 @@ async function run(){
 
 $('asof').value=$('asof').value||today();
 $('mode').textContent=SNAP?`Preview with a snapshot of the Map's data from ${fmt(SNAP.taken_at)}.`:'';
-$('f').addEventListener('submit',e=>{e.preventDefault();run()});
-$('f').addEventListener('change',run);
-$('age').addEventListener('input',run);
+for(const i of ['f','f2']){$(i).addEventListener('submit',e=>e.preventDefault());$(i).addEventListener('change',()=>{mine();run()})}
+$('age').addEventListener('input',()=>{mine();run()});
+mine();
 loadServices().then(run).catch(e=>{$('service').innerHTML='<option value="">Services unavailable</option>';$('out').innerHTML=`<p class="empty">Could not load the Map. ${esc(e.message)}</p>`});
 }
 </script>
